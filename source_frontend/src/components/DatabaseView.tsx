@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo } from 'react';
 import { SquareKanbanDashed, AlertCircle, RefreshCw, ChevronDown, LayoutGrid, Trello, Settings2, Sparkles, List } from 'lucide-react';
-import { updateTaskStatusWithAI, updateTaskStatus, saveChatMessage } from '../lib/gemini';
+import { updateTaskStatusWithAI, updateTaskStatus, saveChatMessage, fetchWorkspaceInfo } from '../lib/gemini';
 import { useTasks } from '../contexts/TaskContext';
 import './DatabaseView.css';
 
@@ -38,6 +38,7 @@ export function DatabaseView({
     const [draggingTid, setDraggingTid] = useState<string | null>(null);
     const [dropTargetStatus, setDropTargetStatus] = useState<string | null>(null);
     const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
+    const [localWorkspaceUsers, setLocalWorkspaceUsers] = useState<string[]>(workspaceUsers);
     const [showDisplaySettings, setShowDisplaySettings] = useState(false);
     const [visibleFields, setVisibleFields] = useState({
         main_goal: true,
@@ -153,6 +154,7 @@ export function DatabaseView({
         refreshTasks(workspaceId, isGlobal, currentUser, participatingWorkspaces);
     }, [workspaceId, isGlobal, currentUser, participatingWorkspaces, refreshTasks]);
 
+
     const groupedData = useMemo(() => {
         // thread_idごとにグループ化し、最新の1行を代表（カレント）とする
         const groups = new Map<string, { latest: DbRecord, history: DbRecord[], initialRequester: string }>();
@@ -243,6 +245,40 @@ export function DatabaseView({
         return groupedData.find(g => (g.latest.thread_id || 'unknown') === selectedTid);
     }, [selectedTid, groupedData]);
 
+    // Update local workspace users for detail view
+    useEffect(() => {
+        if (!selectedTid || !selectedTask) {
+            setLocalWorkspaceUsers(workspaceUsers);
+            return;
+        }
+
+        const tidWs = selectedTask.latest.workspace_id;
+        if (!tidWs) {
+            setLocalWorkspaceUsers(workspaceUsers);
+            return;
+        }
+
+        // If we are in a specific workspace board and the task belongs to it, we already have the users
+        if (!isGlobal && tidWs === workspaceId) {
+            setLocalWorkspaceUsers(workspaceUsers);
+            return;
+        }
+
+        // Otherwise (Global view or task from different WS), fetch specifically
+        const loadMembers = async () => {
+            try {
+                const info = await fetchWorkspaceInfo(tidWs);
+                if (info && info.members) {
+                    setLocalWorkspaceUsers(info.members);
+                }
+            } catch (err) {
+                console.error("Failed to fetch workspace members for detail view:", err);
+                setLocalWorkspaceUsers([]); // Fallback
+            }
+        };
+        loadMembers();
+    }, [selectedTid, selectedTask?.latest.workspace_id, isGlobal, workspaceId, workspaceUsers]);
+
 
 
 
@@ -275,7 +311,7 @@ export function DatabaseView({
                 task={selectedTask}
                 currentUser={currentUser}
                 setSelectedTid={setSelectedTid}
-                workspaceUsers={workspaceUsers}
+                workspaceUsers={localWorkspaceUsers}
                 userMap={userMap}
                 handleUpdateAssignee={handleUpdateAssignee}
                 handleTaskMove={handleTaskMove}
