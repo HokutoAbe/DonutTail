@@ -278,6 +278,7 @@ export function DatabaseView({
                 workspaceUsers={workspaceUsers}
                 userMap={userMap}
                 handleUpdateAssignee={handleUpdateAssignee}
+                handleTaskMove={handleTaskMove}
                 mutationError={mutationError}
                 setMutationError={setMutationError}
             />

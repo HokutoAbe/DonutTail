@@ -7,6 +7,8 @@ interface BallOwnershipProps {
     currentUser: string;
     variant?: 'card' | 'detail' | 'list';
     userMap?: Record<string, string>;
+    workspaceUsers?: string[];
+    onUpdateAssignee?: (tid: string, userId: string) => void;
 }
 
 export const BallOwnership = ({
@@ -14,7 +16,9 @@ export const BallOwnership = ({
     initialRequester,
     currentUser,
     variant = 'card',
-    userMap = {}
+    userMap = {},
+    workspaceUsers = [],
+    onUpdateAssignee
 }: BallOwnershipProps) => {
     const getDisplayName = (id: string) => userMap[id] || id;
     const status = latest.status.toUpperCase();
@@ -70,7 +74,18 @@ export const BallOwnership = ({
                         {latest.assignee ? latest.assignee[0].toUpperCase() : '?'}
                     </div>
                     <span className="label">担当者 👤</span>
-                    <span className={`name ${latest.assignee === currentUser ? 'is-me' : (isTransition && latest.assignee === currentUser) ? 'involved' : ''}`}>{latest.assignee ? getDisplayName(latest.assignee) : '未割り当て'}</span>
+                    <div className="name-select-wrapper">
+                        <select
+                            className="assignee-select-minimal"
+                            value={latest.assignee || ''}
+                            onChange={(e) => onUpdateAssignee?.(latest.thread_id, e.target.value)}
+                        >
+                            <option value="">未設定</option>
+                            {workspaceUsers.map(userId => (
+                                <option key={userId} value={userId}>{userMap[userId] || userId}</option>
+                            ))}
+                        </select>
+                    </div>
                     <div className="ball-slot">
                         {latest.current_owner === latest.assignee && !isTransition && ballIcon}
                     </div>
