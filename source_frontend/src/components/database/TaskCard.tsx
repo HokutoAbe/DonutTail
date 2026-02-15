@@ -20,6 +20,7 @@ interface TaskCardProps {
     activeMenuId: string | null;
     setActiveMenuId: (id: string | null) => void;
     userMap?: Record<string, string>;
+    showWorkspace?: boolean;
 }
 
 export const TaskCard = ({
@@ -36,7 +37,8 @@ export const TaskCard = ({
     handleTaskMove,
     activeMenuId,
     setActiveMenuId,
-    userMap = {}
+    userMap = {},
+    showWorkspace = false
 }: TaskCardProps) => {
     const latest = row.latest;
     const tid = latest.thread_id || 'unknown';
@@ -120,18 +122,25 @@ export const TaskCard = ({
                 )}
             </div>
 
-            {(visibleFields.deadline || visibleFields.timestamp) && (
+            {(visibleFields.deadline || visibleFields.timestamp || showWorkspace) && (
                 <div className="card-footer">
-                    {visibleFields.deadline && (
-                        <div className="deadline-badge">
-                            <Calendar size={14} />
-                            <span>{latest.deadline || '期限なし'}</span>
-                        </div>
-                    )}
-                    {visibleFields.timestamp && (
-                        <div className="timestamp">
-                            <Clock size={14} style={{ marginRight: '4px', verticalAlign: 'middle' }} />
-                            {latest.last_updated}
+                    <div className="footer-meta">
+                        {visibleFields.deadline && (
+                            <div className="deadline-badge">
+                                <Calendar size={14} />
+                                <span>{latest.deadline || '期限なし'}</span>
+                            </div>
+                        )}
+                        {visibleFields.timestamp && (
+                            <div className="timestamp">
+                                <Clock size={14} style={{ marginRight: '4px', verticalAlign: 'middle' }} />
+                                {latest.last_updated}
+                            </div>
+                        )}
+                    </div>
+                    {showWorkspace && (
+                        <div className="workspace-tag">
+                            <span className="ws-name">{latest.workspace_id}</span>
                         </div>
                     )}
                 </div>

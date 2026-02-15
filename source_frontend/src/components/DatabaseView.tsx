@@ -407,6 +407,7 @@ export function DatabaseView({
                                     setActiveMenuId={setActiveMenuId}
                                     handleTaskMove={handleTaskMove}
                                     userMap={userMap}
+                                    showWorkspace={isGlobal}
                                 />
                             ))}
                         </div>
@@ -438,6 +439,7 @@ export function DatabaseView({
                                 activeMenuId={activeMenuId}
                                 setActiveMenuId={setActiveMenuId}
                                 userMap={userMap}
+                                showWorkspace={isGlobal}
                             />
                         ))
                     ) : (
@@ -482,6 +484,7 @@ export function DatabaseView({
                                         activeMenuId={activeMenuId}
                                         setActiveMenuId={setActiveMenuId}
                                         userMap={userMap}
+                                        showWorkspace={isGlobal}
                                     />
                                 ))}
                                 {column.items.length === 0 && (

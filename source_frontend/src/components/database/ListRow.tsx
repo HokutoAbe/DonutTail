@@ -12,6 +12,7 @@ interface ListRowProps {
     setActiveMenuId: (id: string | null) => void;
     handleTaskMove: (tid: string, status: string) => void;
     userMap?: Record<string, string>;
+    showWorkspace?: boolean;
 }
 
 export const ListRow = ({
@@ -21,7 +22,8 @@ export const ListRow = ({
     activeMenuId,
     setActiveMenuId,
     handleTaskMove,
-    userMap = {}
+    userMap = {},
+    showWorkspace = false
 }: ListRowProps) => {
     const latest = row.latest;
     const tid = latest.thread_id || 'unknown';
@@ -33,6 +35,11 @@ export const ListRow = ({
             </div>
             <div className="col-goal">
                 <span className="list-goal-text">{latest.main_goal || '名称未設定プロジェクト'}</span>
+                {showWorkspace && (
+                    <div className="list-ws-badge">
+                        {latest.workspace_id}
+                    </div>
+                )}
             </div>
             <div className="col-description">
                 <p className="list-desc-text">{latest.description}</p>
