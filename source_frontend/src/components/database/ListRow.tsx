@@ -23,7 +23,6 @@ export const ListRow = ({
     setActiveMenuId,
     handleTaskMove,
     userMap = {},
-    showWorkspace = false
 }: ListRowProps) => {
     const latest = row.latest;
     const tid = latest.thread_id || 'unknown';
