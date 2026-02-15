@@ -1,0 +1,10 @@
+steps:
+- name: 'gcr.io/cloud-builders/docker'
+  args: [
+    'build',
+    '--build-arg', 'VITE_CLOUD_RUN_URL=${_VITE_CLOUD_RUN_URL}',
+    '-t', 'gcr.io/$PROJECT_ID/donut-tail-frontend',
+    '.'
+  ]
+images:
+- 'gcr.io/$PROJECT_ID/donut-tail-frontend'
