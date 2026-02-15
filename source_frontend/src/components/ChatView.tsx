@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { Send, Bot, User, Settings2, ChevronDown, ChevronUp, X, MessageSquare, ExternalLink } from 'lucide-react'
+import { Send, Bot, User, X, MessageSquare, ExternalLink } from 'lucide-react'
 import { getGeminiResponse, saveChatMessage, fetchChatMessages } from '../lib/gemini'
 import { StatusBadge } from './database/StatusBadge'
 import { useTasks } from '../contexts/TaskContext'
@@ -82,7 +82,6 @@ export function ChatView({ currentUser, workspaceId, workspaceUsers, viewMode, h
     }, [selectedThreadId, workspaceId, refreshTasks]);
 
     const activeUser = currentUser; // Use the prop from App.tsx
-    const [showSettings, setShowSettings] = useState(false)
     const [mentionPane, setMentionPane] = useState<'channel' | 'thread' | null>(null)
     const [suggestions, setSuggestions] = useState<string[]>([])
     const [mentionIndex, setMentionIndex] = useState(0)

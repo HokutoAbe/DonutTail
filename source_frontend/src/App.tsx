@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { MessageSquare, Database, ChevronDown, LayoutDashboard, LogOut, Settings, ArrowLeft, SquareKanbanDashed, UsersRound } from 'lucide-react'
+import { MessageSquare, ChevronDown, LogOut, Settings, ArrowLeft, SquareKanbanDashed, UsersRound } from 'lucide-react'
 import { ChatView } from './components/ChatView'
 import { DatabaseView } from './components/DatabaseView'
 import { fetchWorkspaceInfo, updateWorkspaceMembers, registerUser, loginUser, fetchUserWorkspaces, fetchGlobalUsers } from './lib/gemini'
@@ -85,13 +85,6 @@ function App() {
         const saved = localStorage.getItem('chat_hide_failures_global')
         return saved === null ? true : saved === 'true'
     });
-
-    const handleUserChange = (user: string) => {
-        setCurrentUser(user);
-        localStorage.setItem('active_user', user);
-        setIsUserMenuOpen(false);
-        window.dispatchEvent(new Event('storage'));
-    };
 
     const handleCreateWorkspace = async (id: string) => {
         if (!id.trim()) return;
