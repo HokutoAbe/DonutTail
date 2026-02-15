@@ -232,6 +232,12 @@ function App() {
         }
     };
 
+    // Generate user name map for display purposes
+    const userMap = allGlobalUsers.reduce((acc, user) => {
+        acc[user.id] = user.name || user.id;
+        return acc;
+    }, {} as Record<string, string>);
+
     if (mainView === 'landing') {
         return (
             <LandingPage
@@ -630,7 +636,8 @@ function App() {
                                     currentUser={currentUser}
                                     sidebarFilter={dbFilter}
                                     isGlobal={true}
-                                    workspaceUsers={allGlobalUsers.map(u => u.name || u.id)}
+                                    workspaceUsers={allGlobalUsers.map(u => u.id)}
+                                    userMap={userMap}
                                     participatingWorkspaces={myWorkspaces}
                                 />
                             </div>
@@ -693,6 +700,7 @@ function App() {
                                         sidebarFilter={dbFilter}
                                         workspaceId={workspaceId}
                                         workspaceUsers={workspaceUsers}
+                                        userMap={userMap}
                                         participatingWorkspaces={myWorkspaces}
                                     />
                                 </div>

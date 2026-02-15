@@ -11,6 +11,7 @@ interface ListRowProps {
     activeMenuId: string | null;
     setActiveMenuId: (id: string | null) => void;
     handleTaskMove: (tid: string, status: string) => void;
+    userMap?: Record<string, string>;
 }
 
 export const ListRow = ({
@@ -19,7 +20,8 @@ export const ListRow = ({
     setSelectedTid,
     activeMenuId,
     setActiveMenuId,
-    handleTaskMove
+    handleTaskMove,
+    userMap = {}
 }: ListRowProps) => {
     const latest = row.latest;
     const tid = latest.thread_id || 'unknown';
@@ -41,6 +43,7 @@ export const ListRow = ({
                     latest={latest}
                     initialRequester={row.initialRequester}
                     currentUser={currentUser}
+                    userMap={userMap}
                 />
             </div>
             <div className="col-deadline">
@@ -55,6 +58,7 @@ export const ListRow = ({
                     setActiveMenuId={setActiveMenuId}
                     handleTaskMove={handleTaskMove}
                     setSelectedTid={setSelectedTid}
+                    initialRequester={row.initialRequester}
                     iconSize={16}
                     isRightAlign={true}
                 />

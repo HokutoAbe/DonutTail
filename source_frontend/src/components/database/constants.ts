@@ -15,12 +15,9 @@ export type DbRecord = {
 export const STATUS_MAP: Record<string, { label: string, color: string, nextOwnerRole?: 'assignee' | 'requester' | 'None' }> = {
     'TASK_REQUESTED': { label: 'タスク依頼中', color: 'status-task-requested', nextOwnerRole: 'assignee' },
     'IN_PROGRESS': { label: '進行中', color: 'status-wip', nextOwnerRole: 'assignee' },
-    'WIP': { label: '進行中', color: 'status-wip', nextOwnerRole: 'assignee' },
     'REVIEW_REQUESTED': { label: 'レビュー依頼中', color: 'status-review-requested', nextOwnerRole: 'requester' },
     'UNDER_REVIEW': { label: '確認中', color: 'status-under-review', nextOwnerRole: 'requester' },
     'DONE': { label: '完了', color: 'status-done', nextOwnerRole: 'None' },
-    'PENDING': { label: '保留', color: 'status-pending' },
-    'TODO': { label: '未着手', color: 'status-todo', nextOwnerRole: 'assignee' },
 };
 
 export const BOARD_STATUSES = ['TASK_REQUESTED', 'IN_PROGRESS', 'REVIEW_REQUESTED', 'UNDER_REVIEW', 'DONE'];
@@ -35,4 +32,21 @@ export const getStatusColor = (status: string | undefined) => {
     if (!status) return 'status-default';
     const s = status.toUpperCase();
     return STATUS_MAP[s]?.color || 'status-default';
+};
+
+export const calculateCurrentOwner = (status: string, initialRequester: string, assignee: string): string => {
+    const s = status.toUpperCase();
+    const config = STATUS_MAP[s];
+    if (!config || !config.nextOwnerRole) return "None";
+
+    if (config.nextOwnerRole === 'assignee') {
+        return assignee || "None";
+    }
+    if (config.nextOwnerRole === 'requester') {
+        return initialRequester;
+    }
+    if (config.nextOwnerRole === 'None') {
+        return "None";
+    }
+    return "None";
 };

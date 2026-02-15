@@ -321,7 +321,7 @@ def handle_ai_analysis(workspace_id, request_json, headers):
             "current_owner": result_json.get("current_owner"),
             "assignee": result_json.get("assignee", context_record.get("assignee", "") if context_record else ""),
             "requester": event.get("requester", "web-user"),
-            "status": result_json.get("status", "TODO"),
+            "status": result_json.get("status", "TASK_REQUESTED"),
             "description": result_json.get("description", ""),
             "deadline": result_json.get("deadline") or (context_record.get("deadline", "") if context_record else ""),
             "main_goal": result_json.get("main_goal", context_record.get("main_goal", "") if context_record else ""),

@@ -19,6 +19,7 @@ interface TaskCardProps {
     handleTaskMove: (tid: string, status: string) => void;
     activeMenuId: string | null;
     setActiveMenuId: (id: string | null) => void;
+    userMap?: Record<string, string>;
 }
 
 export const TaskCard = ({
@@ -34,7 +35,8 @@ export const TaskCard = ({
     onDragEnd,
     handleTaskMove,
     activeMenuId,
-    setActiveMenuId
+    setActiveMenuId,
+    userMap = {}
 }: TaskCardProps) => {
     const latest = row.latest;
     const tid = latest.thread_id || 'unknown';
@@ -63,6 +65,7 @@ export const TaskCard = ({
                             setActiveMenuId={setActiveMenuId}
                             handleTaskMove={handleTaskMove}
                             setSelectedTid={setSelectedTid}
+                            initialRequester={row.initialRequester}
                         />
                     </div>
                     <h3 className="main-goal-title">
@@ -77,6 +80,7 @@ export const TaskCard = ({
                         latest={latest}
                         initialRequester={row.initialRequester}
                         currentUser={currentUser}
+                        userMap={userMap}
                     />
                 )}
 

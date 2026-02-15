@@ -10,6 +10,7 @@ interface TaskMenuProps {
     setActiveMenuId: (id: string | null) => void;
     handleTaskMove: (tid: string, status: string) => void;
     setSelectedTid: (tid: string) => void;
+    initialRequester: string;
     iconSize?: number;
     isRightAlign?: boolean;
 }
@@ -24,11 +25,12 @@ export const TaskMenu = ({
     setActiveMenuId,
     handleTaskMove,
     setSelectedTid,
+    initialRequester,
     iconSize = 18,
     isRightAlign = false
 }: TaskMenuProps) => {
 
-    const actions = getStatusActions(latest, currentUser);
+    const actions = getStatusActions(latest, currentUser, initialRequester);
 
     return (
         <div className="card-menu-wrapper" onClick={(e) => e.stopPropagation()}>

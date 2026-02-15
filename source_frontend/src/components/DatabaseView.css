@@ -884,15 +884,11 @@
     border: 1px solid rgba(139, 92, 246, 0.2);
 }
 
-.owner-item.is-me .name {
+.name.is-me {
     color: #ffde59;
     font-weight: 700;
 }
 
-.owner-item.is-me.has-ball {
-    background: rgba(255, 222, 89, 0.2);
-    border-color: #ffde59;
-}
 
 .owner-item.is-waiting {
     background: rgba(255, 255, 255, 0.05);
@@ -900,17 +896,13 @@
     border-radius: 8px;
 }
 
-.owner-item.is-me.is-waiting {
-    border-color: rgba(255, 222, 89, 0.4);
-    background: rgba(255, 222, 89, 0.08);
-}
 
 .owner-node.waiting {
-    border: 2px dashed rgba(139, 92, 246, 0.4) !important;
-    background: rgba(139, 92, 246, 0.05) !important;
+    border: 2px dashed rgba(255, 255, 255, 0.1) !important;
+    background: rgba(255, 255, 255, 0.05) !important;
 }
 
-.owner-node.involved .name {
+.name.involved {
     color: var(--primary-color);
     font-weight: 700;
 }
@@ -954,14 +946,8 @@
     text-align: center;
 }
 
-.owner-node.is-me .name {
-    color: #ffde59;
-    font-weight: 700;
-}
+/* Already handled by .name.is-me */
 
-.avatar-large.me {
-    border-color: #ffde59;
-}
 
 .avatar-large {
     width: 80px;
@@ -1388,9 +1374,6 @@
     font-weight: 700;
 }
 
-.owner-name.is-me.has-ball {
-    background: rgba(255, 222, 89, 0.2);
-}
 
 .ball-suffix {
     margin-left: 0.25rem;

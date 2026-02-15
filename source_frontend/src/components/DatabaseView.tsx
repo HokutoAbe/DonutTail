@@ -4,7 +4,7 @@ import { updateTaskStatusWithAI, updateTaskStatus, saveChatMessage } from '../li
 import { useTasks } from '../contexts/TaskContext';
 import './DatabaseView.css';
 
-import { DbRecord, STATUS_MAP, BOARD_STATUSES, getStatusLabel, getStatusColor } from './database/constants';
+import { DbRecord, BOARD_STATUSES, getStatusLabel, getStatusColor, calculateCurrentOwner } from './database/constants';
 import { TaskCard } from './database/TaskCard';
 import { ListRow } from './database/ListRow';
 import { TaskDetail } from './database/TaskDetail';
@@ -16,6 +16,7 @@ interface DatabaseViewProps {
     sidebarFilter?: 'all' | 'my-ball' | 'involved';
     workspaceId?: string;
     workspaceUsers?: string[];
+    userMap?: Record<string, string>;
     isGlobal?: boolean;
     participatingWorkspaces?: string[];
 }
@@ -25,6 +26,7 @@ export function DatabaseView({
     sidebarFilter = 'all',
     workspaceId,
     workspaceUsers = [],
+    userMap = {},
     isGlobal = false,
     participatingWorkspaces = []
 }: DatabaseViewProps) {
@@ -54,24 +56,19 @@ export function DatabaseView({
             const task = groupedData.find(g => (g.latest.thread_id || 'unknown') === tid);
             if (!task) return;
 
-            // Determine new owner based on status flow
-            let newOwner = task.latest.current_owner;
-            const config = STATUS_MAP[newStatus.toUpperCase()];
-            const target = config?.nextOwnerRole;
-
-            if (target === 'assignee') {
-                newOwner = task.latest.assignee || task.latest.current_owner;
-            } else if (target === 'requester') {
-                newOwner = task.initialRequester || task.latest.current_owner;
-            } else if (target === 'None') {
-                newOwner = 'None';
+            // If status hasn't changed, do nothing
+            if (task.latest.status.toUpperCase() === newStatus.toUpperCase()) {
+                return;
             }
+
+            // Determine new owner based on status flow
+            const newOwner = calculateCurrentOwner(newStatus, task.initialRequester, task.latest.assignee);
 
             const targetWs = isGlobal ? task.latest.workspace_id : workspaceId!;
             if (!targetWs) throw new Error("Target workspace ID not found");
 
             // Validate transition
-            const allowedActions = getStatusActions(task.latest, currentUser);
+            const allowedActions = getStatusActions(task.latest, currentUser, task.initialRequester);
             const isValid = allowedActions.some(a => a.targetStatus.toUpperCase() === newStatus.toUpperCase());
 
             if (!isValid) {
@@ -108,7 +105,8 @@ export function DatabaseView({
             if (!task) return;
 
             const targetWs = isGlobal ? task.latest.workspace_id : workspaceId!;
-            await updateTaskStatus(tid, task.latest.status, targetWs, task.latest.current_owner, newAssignee);
+            const newOwner = calculateCurrentOwner(task.latest.status, task.initialRequester, newAssignee);
+            await updateTaskStatus(tid, task.latest.status, targetWs, newOwner, newAssignee);
             refreshTasks(workspaceId, isGlobal, currentUser);
         } catch (err) {
             setMutationError(err instanceof Error ? err.message : '担当者の更新に失敗しました');
@@ -213,7 +211,6 @@ export function DatabaseView({
 
         filteredData.forEach(item => {
             let s = item.latest.status.toUpperCase();
-            if (s === 'WIP') s = 'IN_PROGRESS';
             if (statuses.includes(s)) {
                 groups[s].push(item);
             } else {
@@ -279,6 +276,7 @@ export function DatabaseView({
                 currentUser={currentUser}
                 setSelectedTid={setSelectedTid}
                 workspaceUsers={workspaceUsers}
+                userMap={userMap}
                 handleUpdateAssignee={handleUpdateAssignee}
                 mutationError={mutationError}
                 setMutationError={setMutationError}
@@ -408,6 +406,7 @@ export function DatabaseView({
                                     activeMenuId={activeMenuId}
                                     setActiveMenuId={setActiveMenuId}
                                     handleTaskMove={handleTaskMove}
+                                    userMap={userMap}
                                 />
                             ))}
                         </div>
@@ -438,6 +437,7 @@ export function DatabaseView({
                                 handleTaskMove={handleTaskMove}
                                 activeMenuId={activeMenuId}
                                 setActiveMenuId={setActiveMenuId}
+                                userMap={userMap}
                             />
                         ))
                     ) : (
@@ -481,6 +481,7 @@ export function DatabaseView({
                                         handleTaskMove={handleTaskMove}
                                         activeMenuId={activeMenuId}
                                         setActiveMenuId={setActiveMenuId}
+                                        userMap={userMap}
                                     />
                                 ))}
                                 {column.items.length === 0 && (

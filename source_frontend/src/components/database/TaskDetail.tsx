@@ -9,6 +9,7 @@ interface TaskDetailProps {
     currentUser: string;
     setSelectedTid: (tid: string | null) => void;
     workspaceUsers?: string[];
+    userMap?: Record<string, string>;
     handleUpdateAssignee?: (tid: string, assignee: string) => void;
     mutationError?: string | null;
     setMutationError?: (error: string | null) => void;
@@ -19,6 +20,7 @@ export const TaskDetail = ({
     currentUser,
     setSelectedTid,
     workspaceUsers = [],
+    userMap = {},
     handleUpdateAssignee,
     mutationError,
     setMutationError
@@ -57,6 +59,7 @@ export const TaskDetail = ({
                             latest={latest}
                             initialRequester={task.initialRequester}
                             currentUser={currentUser}
+                            userMap={userMap}
                         />
 
                         <div className="detail-description-box">
@@ -89,8 +92,8 @@ export const TaskDetail = ({
                                         onChange={(e) => handleUpdateAssignee?.(latest.thread_id, e.target.value)}
                                     >
                                         <option value="">未設定</option>
-                                        {workspaceUsers.map(user => (
-                                            <option key={user} value={user}>{user}</option>
+                                        {workspaceUsers.map(userId => (
+                                            <option key={userId} value={userId}>{userMap[userId] || userId}</option>
                                         ))}
                                     </select>
                                 </div>
@@ -118,7 +121,7 @@ export const TaskDetail = ({
                                     </div>
                                     <p className="event-desc">{event.description}</p>
                                     <div className="event-footer">
-                                        ボール保持者: <span className="highlight-name">{event.current_owner}</span>
+                                        ボール保持者: <span className="highlight-name">{userMap[event.current_owner] || event.current_owner}</span>
                                     </div>
                                 </div>
                             </div>

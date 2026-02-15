@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { Send, Bot, User, X, MessageSquare, ExternalLink } from 'lucide-react'
 import { getGeminiResponse, saveChatMessage, fetchChatMessages } from '../lib/gemini'
 import { StatusBadge } from './database/StatusBadge'
+import { getStatusLabel } from './database/constants'
 import { useTasks } from '../contexts/TaskContext'
 import './ChatView.css'
 
@@ -228,7 +229,7 @@ export function ChatView({ currentUser, workspaceId, workspaceUsers, viewMode, h
             let isFailureMsg = false;
             if (typeof aiData === 'object') {
                 if (aiData.description) {
-                    aiContent = `【解析結果】\nボール保持者: ${aiData.current_owner}\n状態: ${aiData.status}\n内容: ${aiData.description}\n期限: ${aiData.deadline || 'なし'}`;
+                    aiContent = `【解析結果】\nボール保持者: ${aiData.current_owner}\n状態: ${getStatusLabel(aiData.status)}\n内容: ${aiData.description}\n期限: ${aiData.deadline || 'なし'}`;
                 } else if (aiData.failure_reason) {
                     aiContent = `【解析失敗】\n理由: ${aiData.failure_reason}`;
                     isFailureMsg = true;
